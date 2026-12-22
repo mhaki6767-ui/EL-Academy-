@@ -77,6 +77,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .k-p{color:#7b97ff}.k-r{color:#5fd4a0}.k-s{color:#ffa45c}
 .pl{margin:0;padding-left:20px;display:grid;gap:6px}
 .rv{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px}.rv .rvm{display:none;color:var(--accent)}.rv.on .rvm{display:inline}.rv.on{border-color:var(--accent)}
+
+/* Premium experience refresh */
+.premium-hero{position:relative;overflow:hidden;border:1px solid rgba(169,184,255,.2);border-radius:24px;padding:28px 22px 24px!important;background:radial-gradient(ellipse at 85% 5%,rgba(139,92,246,.22),transparent 42%),linear-gradient(135deg,rgba(38,48,84,.5),rgba(12,16,30,.9));}
+.premium-kicker{display:inline-block;color:#a9b8ff;font-size:11px;font-weight:900;letter-spacing:.16em;margin-bottom:9px}
+.premium-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.premium-pills span{font-size:12px;font-weight:750;padding:8px 11px;border:1px solid rgba(169,184,255,.22);background:rgba(169,184,255,.08);border-radius:999px;color:var(--text)}
+.premium-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:26px 0 6px;padding:18px 2px}
+.premium-intro h2,.premium-footer h2{font-size:clamp(22px,4vw,30px);margin:4px 0 7px}
+.premium-intro p,.premium-footer p{color:var(--mute);line-height:1.6;margin:0;max-width:620px}
+.premium-stat{flex:0 0 82px;height:82px;border-radius:22px;display:grid;place-content:center;text-align:center;background:linear-gradient(145deg,#28365f,#171b30);border:1px solid rgba(169,184,255,.25)}
+.premium-stat b{font-size:30px;color:#c5ceff;line-height:1}.premium-stat span{font-size:10px;color:var(--mute);font-weight:800}
+.tier{padding:21px!important;gap:12px!important}.tier-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.tier-tagline{font-size:13px;color:var(--mute);line-height:1.5;margin:5px 0 0;max-width:440px}.tier-emblem{font-size:30px;color:var(--tc);text-shadow:0 0 22px var(--tc);padding:5px 10px}.tier-benefits-title{font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--tc);margin-top:5px}.tier ul{list-style:none;padding:0;margin:0;gap:8px}.tier ul li{display:flex;align-items:flex-start;gap:9px;line-height:1.45}.perk-check{display:inline-grid;place-items:center;flex:0 0 19px;width:19px;height:19px;border-radius:50%;background:color-mix(in srgb,var(--tc) 20%,transparent);color:var(--tc);font-size:12px;font-weight:900}.tier .inc{padding-top:10px;border-top:1px solid color-mix(in srgb,var(--tc) 20%,transparent);font-size:12px}.tier-action{display:flex;justify-content:flex-end;align-items:center;margin-top:3px}.premium-footer{margin-top:26px;padding:24px;border-radius:20px;border:1px solid rgba(169,184,255,.2);background:linear-gradient(135deg,rgba(38,48,84,.42),rgba(16,20,36,.7))}
+@media(max-width:560px){.premium-intro{align-items:flex-start}.premium-stat{flex-basis:68px;height:68px}.premium-hero{padding:22px 16px!important}.tier{padding:17px!important}}
 </style>
 </head>
 <body>
@@ -1470,12 +1483,14 @@ function payBox(own){const u=ppUrl();
  ${own?`<label class="f" for="ppl">Owner: your PayPal.Me link or username (never your password)<input type="text" id="ppl" autocapitalize="off" placeholder="paypal.me/yourname" value="${esc(LS.get("el.paypal",""))}"></label><button class="btn ghost sm" data-act="paySave">Save link</button>`:""}</div>`}
 function vPremium(){
  const own=isOwner();
- app.innerHTML=`<button class="back" data-act="goHome">← ${t("back")}</button><div class="hero" style="padding-top:0"><h1><span class="dw">${t("pTitle")}</span></h1><p>${t("pSub")}</p></div>
+ app.innerHTML=`<button class="back" data-act="goHome">← ${t("back")}</button>
+ <div class="hero premium-hero" style="padding-top:0"><div class="premium-kicker">✦ THE EL ACADEMY EXPERIENCE</div><h1><span class="dw">${t("pTitle")}</span></h1><p>${t("pSub")}</p><div class="premium-pills"><span>✦ More practice attempts</span><span>✦ Smarter practice tools</span><span>✦ Progress insights</span><span>✦ Personal word lists</span></div></div>
  ${own?`<div class="card gate"><b class="unl">${t("welcomeOwner",{n:esc(S.owner.name)})}</b></div>`:`<div class="card gate"><div><b>${t("pWait")}</b><div class="small mute">${t("pWait2")}</div></div><button class="btn" data-act="${S.owner?"ownerLoginV":"ownerSetupV"}">${t("imOwner")}</button></div>`}
- <div class="tiers ${own?"":"locked"}">${TIERS.map((T,i)=>`<article class="tier t${i}${own&&S.tier===T.id?" act":""}" style="--tc:${T.c};--i:${i}"><div><div class="rar">Tier ${i+1} / 7</div><h3><span class="dw">${T.name}</span></h3><ul>${T.perks.map(p=>`<li>${p}</li>`).join("")}</ul>${i?`<div class="inc">+ ${TIERS[i-1].name}</div>`:""}</div><div>${own?(S.tier===T.id?`<span class="unl">✓ ${t("active")}</span>`:`<button class="btn sm" data-act="pickTier" data-id="${T.id}">${t("useTier")}</button>`):`<span class="lk">${t("locked")}</span>`}</div></article>`).join("")}</div>
+ <section class="premium-intro"><div><span class="premium-kicker">BUILT FOR YOUR NEXT LEVEL</span><h2>Practice more. Improve faster.</h2><p>Choose the Premium tier that matches your learning goals. Every higher tier includes the benefits of the tiers below it.</p></div><div class="premium-stat"><b>7</b><span>Premium tiers</span></div></section>
+ <div class="tiers ${own?"":"locked"}">${TIERS.map((T,i)=>`<article class="tier t${i}${own&&S.tier===T.id?" act":""}" style="--tc:${T.c};--i:${i}"><div class="tier-top"><div><div class="rar">TIER ${String(i+1).padStart(2,"0")} / 07</div><h3><span class="dw">${T.name}</span></h3><p class="tier-tagline">${["A great start for building a daily habit.","Extra chances to practise and get help.","More room to retry and review your results.","Create your own spelling practice and take on timed challenges.","Build confidence with more attempts and writing guidance.","See your learning progress and understand your skills.","The complete EL Academy Premium experience."][i]}</p></div><span class="tier-emblem">${["✧","✦","◈","✹","♛","✺","★"][i]}</span></div><div class="tier-benefits-title">INCLUDED BENEFITS</div><ul>${T.perks.map(p=>`<li><span class="perk-check">✓</span><span>${p}</span></li>`).join("")}</ul>${i?`<div class="inc">Includes everything in ${TIERS[i-1].name} and below</div>`:""}<div class="tier-action">${own?(S.tier===T.id?`<span class="unl">✓ ${t("active")}</span>`:`<button class="btn sm" data-act="pickTier" data-id="${T.id}">${t("useTier")}</button>`):`<span class="lk">🔒 ${t("locked")}</span>`}</div></article>`).join("")}</div>
+ <section class="premium-footer"><div class="premium-kicker">YOUR LEARNING, YOUR PACE</div><h2>Keep practising. Keep progressing.</h2><p>Premium tier benefits build on one another, from extra test attempts to deeper progress insights and the full set of available practice features.</p><div class="premium-pills"><span>📚 Learn</span><span>🎯 Practise</span><span>📈 Track progress</span><span>🏆 Challenge yourself</span></div></section>
  ${payBox(own)}
- <p class="small mute" style="margin-top:16px">Features unlock by tier and the owner picks the active tier.</p>`;
- 
+ <p class="small mute" style="margin-top:16px">Premium tier selection is currently controlled by the site owner. Payment does not automatically activate access.</p>`;
 }
 const rerender=()=>{const y=window.scrollY;vSettings();window.scrollTo(0,y)};
 function seg(k,opts){return`<div class="seg" role="group">${opts.map(([v,l])=>`<button class="${String(S.set[k])===String(v)?"on":""}" aria-pressed="${String(S.set[k])===String(v)}" data-act="set" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div>`}
