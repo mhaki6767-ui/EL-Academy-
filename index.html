@@ -1501,7 +1501,7 @@ let SP=null;
 const prow=(p,ic,c,l,v)=>`<button class="prow" data-act="sp" data-p="${p}"><span class="pic" style="background:${c}">${ic}</span><span class="pl2">${l}</span><span class="pv">${esc(v||"")}</span><span class="chev" aria-hidden="true">›</span></button>`;
 const subhead=title=>`<button class="back" data-act="spBack">← ${t("settings")}</button><div class="hero" style="padding-top:0"><h1><span class="dw">${title}</span></h1></div>`;
 const LBL={dots:{off:"Off",low:"Few",normal:"Normal",many:"Many"}};
-function backupText(){return JSON.stringify({v:1,profile:S.profile,progress:S.progress,learned:S.learned,stats:S.stats,lstats:S.lstats,missed:S.missed,words:S.words,tries:S.tries,streak:S.streak,set:S.set,lang:S.lang})}
+function backupText(){return JSON.stringify({v:2,profile:S.profile,progress:S.progress,learned:S.learned,stats:S.stats,lstats:S.lstats,missed:S.missed,wlog:S.wlog,words:S.words,tries:S.tries,streak:S.streak,stest:S.stest,fc:S.fc,acc:S.acc,set:S.set,lang:S.lang})}
 function vSettings(){
  if(SP===null){
   const ln=(LANGS.find(x=>x[0]===S.lang)||LANGS[0])[1];
@@ -1666,7 +1666,7 @@ const H={
  sp(el){SP=el.dataset.p;vSettings();window.scrollTo(0,0)},
  spBack(){SP=null;vSettings();window.scrollTo(0,0)},
  copyBackup(){try{navigator.clipboard.writeText(backupText()).then(()=>toast("Copied")).catch(()=>{$("#bk").select();toast("Select and copy the text")})}catch(e){toast("Select and copy the text")}},
- restore(){try{const d=JSON.parse($("#rs").value);if(!d||typeof d!=="object")throw 0;const O=["progress","learned","stats","lstats","tries","streak"];O.forEach(k=>{if(d[k]&&typeof d[k]==="object")S[k]=d[k]});if(Array.isArray(d.missed))S.missed=d.missed;if(Array.isArray(d.words))S.words=d.words;if(d.set&&typeof d.set==="object")S.set=Object.assign({},DEFAULTS,d.set);if(d.profile&&typeof d.profile==="object"){if(!isOwner())S.profile.name=String(d.profile.name||S.profile.name);S.profile.level=Number(d.profile.level)||S.profile.level}if(d.lang&&I18N[d.lang]){S.lang=d.lang;LS.set("el.lang",S.lang)}save();applyLang();applySettings();header();toast("Restored");rerender()}catch(e){toast("That backup could not be read.")}},
+ restore(){try{const d=JSON.parse($("#rs").value);if(!d||typeof d!=="object"||Array.isArray(d))throw 0;const O=["progress","learned","stats","lstats","tries","streak","stest","fc","acc"];O.forEach(k=>{if(d[k]&&typeof d[k]==="object"&&!Array.isArray(d[k]))S[k]=d[k]});if(Array.isArray(d.missed))S.missed=d.missed;if(Array.isArray(d.wlog))S.wlog=d.wlog;if(Array.isArray(d.words))S.words=d.words;if(d.set&&typeof d.set==="object"&&!Array.isArray(d.set))S.set=Object.assign({},DEFAULTS,d.set);if(d.profile&&typeof d.profile==="object"&&!Array.isArray(d.profile)){if(!isOwner())S.profile.name=String(d.profile.name||S.profile.name);S.profile.level=Number(d.profile.level)||S.profile.level}if(d.lang&&I18N[d.lang]){S.lang=d.lang;LS.set("el.lang",S.lang)}save();applyLang();applySettings();header();toast("Restored");rerender()}catch(e){toast("That backup could not be read.")}},
  setLang(el){const v=$("#nm")?$("#nm").value:"";S.lang=el.dataset.c;LS.set("el.lang",S.lang);applyLang();header();if(CUR)CUR[0](...CUR[1]);if(v&&$("#nm"))$("#nm").value=v},
  pickTier(el){if(!isOwner())return;S.tier=el.dataset.id;LS.set("el.tier",S.tier);header();vPremium();toast(t("tierActive",{t:TIERS.find(x=>x.id===S.tier).name}))}
 };
