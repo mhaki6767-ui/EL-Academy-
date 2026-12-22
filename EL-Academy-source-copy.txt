@@ -329,7 +329,7 @@ ul.tight{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
 .ov{position:fixed;inset:0;background:rgba(10,16,30,.6);display:grid;place-items:center;padding:16px;z-index:20}
 .md{background:var(--card);border-radius:16px;padding:22px;max-width:440px;width:100%;display:grid;gap:14px}
 .md h3{font-size:22px}
-</style>
+\n/* Achievements: lightweight rewards and motion */\n.ach-teaser{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(125deg,color-mix(in srgb,var(--accent) 12%,var(--card)),var(--card));display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;animation:achRise .55s ease both}\n.ach-teaser h3{margin:3px 0;font-size:19px}.ach-teaser p{margin:0;color:var(--mute);font-size:13px}.ach-kicker{font-size:10px;letter-spacing:1.8px;font-weight:900;color:var(--accent)}.ach-teaser-side{display:grid;justify-items:center;gap:2px;flex-shrink:0}.ach-teaser-side>b{font-size:23px}.ach-teaser-side>span{font-size:10px;color:var(--mute)}.ach-teaser-side .btn{margin-top:5px}.ach-summary{padding:16px;border:1px solid var(--line);border-radius:16px;display:grid;gap:7px;margin-bottom:14px}.ach-summary>b{font-size:25px}.ach-summary>span{font-size:12px;color:var(--mute)}.ach-track,.ach-progress{height:7px;border-radius:99px;background:var(--line);overflow:hidden}.ach-track i,.ach-progress i{height:100%;display:block;border-radius:99px;background:linear-gradient(90deg,var(--accent),#65d6b2);transition:width .7s cubic-bezier(.2,.7,.2,1)}.ach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ach-card{position:relative;display:flex;gap:11px;align-items:flex-start;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--card);animation:achRise .5s ease both;animation-delay:var(--delay)}.ach-card.earned{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--card)),var(--card))}.ach-icon{width:38px;height:38px;display:grid;place-items:center;flex-shrink:0;border-radius:12px;background:var(--bg);font-size:19px}.ach-copy{min-width:0;flex:1}.ach-copy>b{font-size:14px}.ach-copy p{font-size:12px;color:var(--mute);margin:3px 0 9px}.ach-copy small{display:block;font-size:10px;color:var(--mute);margin-top:5px}.ach-status{font-size:10px;font-weight:800;color:var(--mute);white-space:nowrap}.ach-card.earned .ach-status{color:var(--good)}@keyframes achRise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}@media(max-width:560px){.ach-grid{grid-template-columns:1fr}.ach-teaser{align-items:flex-start}.ach-teaser-side{min-width:82px}}@media(prefers-reduced-motion:reduce){.ach-teaser,.ach-card{animation:none}.ach-track i,.ach-progress i{transition:none}}\n</style>
 
 <script>
 "use strict";
@@ -1168,7 +1168,25 @@ function vHome(){
  const L=S.profile.level,d=stageOf(L),c=k=>secDone(L,k);
  const b=[c("words"),c("nums"),c("write")].filter(Boolean).length,a=[c("spell"),c("accent")].filter(Boolean).length,ln=learnedAll();
  const cards=[["morph",t("h_morph"),ln?`${ln} of ${MU.reduce((a,_,u)=>a+nL(u),0)} learned`:""],["sent",t("h_sent"),sAll()?`${sAll()} of ${SU.length*25} learned`:""],["basics",t("h_basics"),b?`${b} of 3 passed`:""],["accsp",t("h_accsp"),a?`${a} of 2 passed`:""],["test",t("h_test"),c("test")?"Passed":""],["results",t("h_results"),`${S.stats.r} right · ${S.stats.w} wrong`]];
- app.innerHTML=`<div class="pick"><div class="pickcard"><h2><span class="dw">${t(DIFF[d])}</span></h2><p>${t("pick",{n:esc(S.profile.name)})}</p><div class="dlist">${cards.map(x=>`<button class="dbtn" data-act="sec" data-s="${x[0]}"><b>${x[1]}</b><span>${x[2]}</span></button>`).join("")}</div>${wotd()}<p style="margin:16px 0 0"><button class="back" style="margin:0" data-act="reception">${t("change")}</button></p></div></div>`;
+ app.innerHTML=`<div class="pick"><div class="pickcard"><h2><span class="dw">${t(DIFF[d])}</span></h2><p>${t("pick",{n:esc(S.profile.name)})}</p><div class="dlist">${cards.map(x=>`<button class="dbtn" data-act="sec" data-s="${x[0]}"><b>${x[1]}</b><span>${x[2]}</span></button>`).join("")}</div>${wotd()}<section class="ach-teaser"><div><span class="ach-kicker">YOUR JOURNEY</span><h3>Achievements</h3><p>Collect rewards as you learn and keep your streak alive.</p></div><div class="ach-teaser-side"><b>${achievementData().filter(x=>x.done).length}/${achievementData().length}</b><span>unlocked</span><button class="btn sm" data-act="achievements">View all</button></div></section><p style="margin:16px 0 0"><button class="back" style="margin:0" data-act="reception">${t("change")}</button></p></div></div>`;
+}
+
+function achievementData(){
+ const total=learnedAll()+sAll(),attempts=(S.stats.r||0)+(S.stats.w||0),accuracy=attempts?Math.round(S.stats.r/attempts*100):0;
+ return[
+  {icon:"🌱",name:"First steps",desc:"Finish your first lesson.",done:total>=1,goal:1,value:Math.min(total,1)},
+  {icon:"📚",name:"Word collector",desc:"Learn 10 morpheme lessons.",done:learnedAll()>=10,goal:10,value:Math.min(learnedAll(),10)},
+  {icon:"💬",name:"Sentence builder",desc:"Learn 10 sentence lessons.",done:sAll()>=10,goal:10,value:Math.min(sAll(),10)},
+  {icon:"🎯",name:"Getting sharp",desc:"Answer 50 questions correctly.",done:S.stats.r>=50,goal:50,value:Math.min(S.stats.r,50)},
+  {icon:"💯",name:"Century club",desc:"Reach 100 correct answers.",done:S.stats.r>=100,goal:100,value:Math.min(S.stats.r,100)},
+  {icon:"🔥",name:"On a roll",desc:"Build a 3-day learning streak.",done:S.streak.n>=3,goal:3,value:Math.min(S.streak.n,3)},
+  {icon:"⚡",name:"Unstoppable",desc:"Build a 7-day learning streak.",done:S.streak.n>=7,goal:7,value:Math.min(S.streak.n,7)},
+  {icon:"💎",name:"Accuracy ace",desc:"Reach 90% accuracy after 20 answers.",done:attempts>=20&&accuracy>=90,goal:90,value:attempts>=20?Math.min(accuracy,90):Math.min(attempts,20),hint:attempts>=20?accuracy+"% accuracy":attempts+"/20 answers"}
+ ];
+}
+function vAchievements(){
+ const a=achievementData(),won=a.filter(x=>x.done).length;
+ app.innerHTML=`<button class="back" data-act="goHome">← Back to learning</button><div class="hero" style="padding-top:0"><span class="ach-kicker">KEEP GOING</span><h1>Your achievements</h1><p>Every lesson counts. Earn all the badges by practising a little at a time.</p></div><div class="ach-summary"><b>${won} / ${a.length}</b><span>achievements unlocked</span><div class="ach-track"><i style="width:${won/a.length*100}%"></i></div></div><div class="ach-grid">${a.map((x,i)=>`<article class="ach-card ${x.done?"earned":""}" style="--delay:${i*55}ms"><div class="ach-icon">${x.done?x.icon:"🔒"}</div><div class="ach-copy"><b>${x.name}</b><p>${x.desc}</p><div class="ach-progress"><i style="width:${x.done?100:x.hint?Math.min(100,x.value/x.goal*100):x.value/x.goal*100}%"></i></div><small>${x.done?"Unlocked":x.hint||x.value+" / "+x.goal}</small></div><span class="ach-status">${x.done?"✓":"Locked"}</span></article>`).join("")}</div>`;
 }
 function vResults(){
  const r=S.stats.r,w=S.stats.w,tot=r+w,acc=tot?Math.round(r/tot*100):0;
@@ -1570,6 +1588,7 @@ function modal(html){$("#modal").innerHTML=`<div class="ov" data-act="closeModal
 
 /* ---------- events ---------- */
 const H={
+ achievements(){go(vAchievements)},
  goHome(){S.profile.name?(S.profile.level?go(vHome):go(vReception)):go(vWelcome)},
  reception(){go(vReception)},
  async start(){const e=$("#err"),raw=($("#nm").value||"").trim().replace(/\s+/g," "),id=aid(raw),pw=$("#pw")?$("#pw").value:"";
