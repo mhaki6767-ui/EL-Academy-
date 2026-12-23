@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EL Academy</title>
-<meta name="claude:search" content="EL Academy is a black-background English learning website with 16 levels in 4 stages. After entering their name, a learner picks a level, then chooses from five small options: 120 morpheme reading lessons in 6 units of 20, sentence building, the basics (words, numbers, writing), strict accent and spelling practice, or a timed state-style test. Seven animated Premium tiers from Common to Universal (with a night-sky background) stay locked until the site owner signs in with a passcode.">
+<title>ELAC | EL Academic Center</title>
+<meta name="description" content="ELAC (EL Academic Center) is an online English learning website with lessons, sentence building, vocabulary, spelling and pronunciation practice, quizzes, and progress tracking.">
+<meta name="keywords" content="ELAC, EL Academic Center, English learning, online English lessons, English practice, vocabulary, grammar">
+<link rel="canonical" href="https://mhaki6767-ui.github.io/EL-Academy-/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ELAC | EL Academic Center">
+<meta property="og:description" content="Learn English with ELAC: lessons, vocabulary, sentence building, spelling, pronunciation practice and quizzes.">
+<meta property="og:url" content="https://mhaki6767-ui.github.io/EL-Academy-/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ELAC | EL Academic Center">
+<meta name="twitter:description" content="An online English learning center with lessons and practice.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1023,7 +1032,7 @@ function writeTips(u,q){const w=u.trim().split(/\s+/).filter(Boolean),tips=[],lo
  if(!tips.length)tips.push("Strong sentence. Next, swap a general word for an exact noun or verb.");
  return `<div style="margin-top:10px;color:var(--ink)"><b>Writing tips</b><ul class="tight">${tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`}
 function analysis(){const g={};R.log.forEach(r=>{const c=r.q.cat||"Other";(g[c]=g[c]||[0,0]);g[c][1]++;if(r.ok)g[c][0]++});return `<div style="text-align:left;margin:14px 0"><b>Breakdown by skill</b>${Object.entries(g).map(([c,[a,b]])=>`<div class="brow"><span>${c}</span><span class="bar2"><i style="width:${a/b*100}%"></i></span><span>${a}/${b}</span></div>`).join("")}</div>`}
-function reportText(){const lines=["EL Academy score report for "+S.profile.name,"Daily streak: "+S.streak.n+" day(s)"];for(let L=1;L<=16;L++){const p=S.progress[L];if(!p)continue;lines.push(lvName(L)+": "+Object.entries(p).map(([k,v])=>SECTIONS[k]+" "+v+"%").join(", "))}if(lines.length===2)lines.push("No scores yet.");return lines.join("\n")}
+function reportText(){const lines=["ELAC score report for "+S.profile.name,"Daily streak: "+S.streak.n+" day(s)"];for(let L=1;L<=16;L++){const p=S.progress[L];if(!p)continue;lines.push(lvName(L)+": "+Object.entries(p).map(([k,v])=>SECTIONS[k]+" "+v+"%").join(", "))}if(lines.length===2)lines.push("No scores yet.");return lines.join("\n")}
 function parseWords(){return($("#wl").value||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>l.match(/^([\p{L}'’-]{2,30})\s*(?:[-–—:]\s*(.+))?$/u)).filter(Boolean).map(m=>({w:m[1],d:(m[2]||"").trim()})).slice(0,40)}
 const t=(k,v)=>{let s=(I18N[S.lang]||I18N.en)[k]??I18N.en[k]??k;if(v)for(const x in v)s=s.replace("{"+x+"}",v[x]);return s};
 function applyLang(){document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==="ar"?"rtl":"ltr"}
@@ -1045,7 +1054,7 @@ function header(){
  const left=isOwner()?`<div class="ownerbox"><button class="obtn" data-act="ownerMenu" aria-expanded="${OM}">${t("owner")} ▾</button>${OM?`<div class="omenu"><b>${esc(S.profile.name)}</b><span class="chip tierchip" style="--tc:${T.c}">${T.name}</span>${has(0)&&S.streak.n?`<span class="small mute">Streak ${S.streak.n} day(s)</span>`:""}<button class="btn ghost sm" data-act="ownerPanel">${t("ownerTools")}</button></div>`:""}</div>`:`<span></span>`;
  const mid=(S.user&&S.profile.name)?`<button class="accchip" data-act="acc" aria-label="Account: ${esc(S.profile.name)}">${avatar(S.profile.name,S.user,isOwner())}<span class="an"><b>${esc(S.profile.name)}</b><small>${esc(accInfo())}</small></span></button>`:`<span></span>`;
  $("#top").innerHTML=left+mid+`<span class="topr"><button class="iconbtn" data-act="settings" aria-label="${t("settings")}" title="${t("settings")}">${GEAR}</button></span>`;
- $("#hdr").innerHTML=`<button class="brand" data-act="goHome" aria-label="EL Academy home"><span class="mono">EL</span><b>EL Academy</b></button>`+(S.profile.name?`<button class="btn alt sm" data-act="premium">${t("premium")}</button>`:"");
+ $("#hdr").innerHTML=`<button class="brand" data-act="goHome" aria-label="ELAC home"><span class="mono">EL</span><b>ELAC</b></button>`+(S.profile.name?`<button class="btn alt sm" data-act="premium">${t("premium")}</button>`:"");
 }
 /* ---------- section bottom bars and extra screens ---------- */
 const BARS={
@@ -1503,10 +1512,10 @@ function payBox(own){const u=ppUrl();
 function vPremium(){
  const own=isOwner();
  app.innerHTML=`<button class="back" data-act="goHome">← ${t("back")}</button>
- <div class="hero premium-hero" style="padding-top:0"><div class="premium-kicker">✦ THE EL ACADEMY EXPERIENCE</div><h1><span class="dw">${t("pTitle")}</span></h1><p>${t("pSub")}</p><div class="premium-pills"><span>✦ More practice attempts</span><span>✦ Smarter practice tools</span><span>✦ Progress insights</span><span>✦ Personal word lists</span></div></div>
+ <div class="hero premium-hero" style="padding-top:0"><div class="premium-kicker">✦ THE ELAC EXPERIENCE</div><h1><span class="dw">${t("pTitle")}</span></h1><p>${t("pSub")}</p><div class="premium-pills"><span>✦ More practice attempts</span><span>✦ Smarter practice tools</span><span>✦ Progress insights</span><span>✦ Personal word lists</span></div></div>
  ${own?`<div class="card gate"><b class="unl">${t("welcomeOwner",{n:esc(S.owner.name)})}</b></div>`:`<div class="card gate"><div><b>${t("pWait")}</b><div class="small mute">${t("pWait2")}</div></div><button class="btn" data-act="${S.owner?"ownerLoginV":"ownerSetupV"}">${t("imOwner")}</button></div>`}
  <section class="premium-intro"><div><span class="premium-kicker">BUILT FOR YOUR NEXT LEVEL</span><h2>Practice more. Improve faster.</h2><p>Choose the Premium tier that matches your learning goals. Every higher tier includes the benefits of the tiers below it.</p></div><div class="premium-stat"><b>7</b><span>Premium tiers</span></div></section>
- <div class="tiers ${own?"":"locked"}">${TIERS.map((T,i)=>`<article class="tier t${i}${own&&S.tier===T.id?" act":""}" style="--tc:${T.c};--i:${i}"><div class="tier-top"><div><div class="rar">TIER ${String(i+1).padStart(2,"0")} / 07</div><h3><span class="dw">${T.name}</span></h3><p class="tier-tagline">${["A great start for building a daily habit.","Extra chances to practise and get help.","More room to retry and review your results.","Create your own spelling practice and take on timed challenges.","Build confidence with more attempts and writing guidance.","See your learning progress and understand your skills.","The complete EL Academy Premium experience."][i]}</p></div><span class="tier-emblem">${["✧","✦","◈","✹","♛","✺","★"][i]}</span></div><div class="tier-benefits-title">INCLUDED BENEFITS</div><ul>${T.perks.map(p=>`<li><span class="perk-check">✓</span><span>${p}</span></li>`).join("")}</ul>${i?`<div class="inc">Includes everything in ${TIERS[i-1].name} and below</div>`:""}<div class="tier-action">${own?(S.tier===T.id?`<span class="unl">✓ ${t("active")}</span>`:`<button class="btn sm" data-act="pickTier" data-id="${T.id}">${t("useTier")}</button>`):`<span class="lk">🔒 ${t("locked")}</span>`}</div></article>`).join("")}</div>
+ <div class="tiers ${own?"":"locked"}">${TIERS.map((T,i)=>`<article class="tier t${i}${own&&S.tier===T.id?" act":""}" style="--tc:${T.c};--i:${i}"><div class="tier-top"><div><div class="rar">TIER ${String(i+1).padStart(2,"0")} / 07</div><h3><span class="dw">${T.name}</span></h3><p class="tier-tagline">${["A great start for building a daily habit.","Extra chances to practise and get help.","More room to retry and review your results.","Create your own spelling practice and take on timed challenges.","Build confidence with more attempts and writing guidance.","See your learning progress and understand your skills.","The complete ELAC Premium experience."][i]}</p></div><span class="tier-emblem">${["✧","✦","◈","✹","♛","✺","★"][i]}</span></div><div class="tier-benefits-title">INCLUDED BENEFITS</div><ul>${T.perks.map(p=>`<li><span class="perk-check">✓</span><span>${p}</span></li>`).join("")}</ul>${i?`<div class="inc">Includes everything in ${TIERS[i-1].name} and below</div>`:""}<div class="tier-action">${own?(S.tier===T.id?`<span class="unl">✓ ${t("active")}</span>`:`<button class="btn sm" data-act="pickTier" data-id="${T.id}">${t("useTier")}</button>`):`<span class="lk">🔒 ${t("locked")}</span>`}</div></article>`).join("")}</div>
  <section class="premium-footer"><div class="premium-kicker">YOUR LEARNING, YOUR PACE</div><h2>Keep practising. Keep progressing.</h2><p>Premium tier benefits build on one another, from extra test attempts to deeper progress insights and the full set of available practice features.</p><div class="premium-pills"><span>📚 Learn</span><span>🎯 Practise</span><span>📈 Track progress</span><span>🏆 Challenge yourself</span></div></section>
  ${payBox(own)}
  <p class="small mute" style="margin-top:16px">Premium tier selection is currently controlled by the site owner. Payment does not automatically activate access.</p>`;
@@ -1567,7 +1576,7 @@ function vSettings(){
  else if(SP==="data")body=subhead("Backup and reset")+`<div class="setgrid"><section class="setbox"><h3>Backup</h3><p class="small mute" style="margin:0">Copy this to keep your progress and settings safe. It does not include your owner passcode.</p><textarea id="bk" rows="5" readonly>${esc(backupText())}</textarea><div><button class="btn" data-act="copyBackup">Copy backup</button></div></section>
    <section class="setbox"><h3>Restore</h3><textarea id="rs" rows="4" placeholder="Paste a backup here"></textarea><div><button class="btn alt" data-act="restore">Restore</button></div></section>
    <section class="setbox"><h3>Reset</h3><div class="row"><button class="btn ghost" data-act="resetSettings">Reset settings</button><button class="btn ghost" data-act="resetAsk">Reset my progress</button></div></section></div>`;
- else if(SP==="about"){let n=0;try{n=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).length}catch(e){}body=subhead("About")+`<section class="setbox"><b>EL Academy</b><div class="small mute">16 levels in 4 difficulties<br>${MU.reduce((a,_,u)=>a+nL(u),0)} morpheme lessons in ${MU.length} units<br>${n} English voices on this device<br>Your progress and settings stay in this browser.</div></section>`}
+ else if(SP==="about"){let n=0;try{n=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).length}catch(e){}body=subhead("About")+`<section class="setbox"><b>ELAC</b><div class="small mute">16 levels in 4 difficulties<br>${MU.reduce((a,_,u)=>a+nL(u),0)} morpheme lessons in ${MU.length} units<br>${n} English voices on this device<br>Your progress and settings stay in this browser.</div></section>`}
  app.innerHTML=body;
 }
 /* ---------- owner ---------- */
