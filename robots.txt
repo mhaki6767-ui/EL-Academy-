@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mhaki6767-ui.github.io/EL-Academy-/sitemap.xml
