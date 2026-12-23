@@ -345,8 +345,7 @@ ul.tight{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
 <script>
 "use strict";
 /* ---------- storage (falls back to memory if the browser blocks it) ---------- */
-const GLOBALK=["owner","device","lang","tier","accounts","current","paypal"];
-const PAYPAL_ME="";
+const GLOBALK=["owner","device","lang","tier","accounts","current"];
 let ACCT=null;
 const pk=k=>{const n=k.slice(3);return(ACCT&&GLOBALK.indexOf(n)<0)?"el.u."+ACCT+"."+n:k};
 const LS={get(k,d){try{const v=localStorage.getItem(pk(k));return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(pk(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(pk(k))}catch(e){}}};
@@ -1518,10 +1517,6 @@ function sky(){
  for(let i=0;i<50;i++){const c=r()<.15?"#bcd0ff":r()<.1?"#ffe9b8":"#fff";h+=`<i style="left:${(r()*100).toFixed(1)}%;top:${(r()*100).toFixed(1)}%;--s:${(1+r()*2).toFixed(1)}px;--t:${(2.5+r()*4).toFixed(1)}s;--dl:-${(r()*6).toFixed(1)}s;background:${c}"></i>`}
  el.innerHTML=h;
 }
-function ppUrl(){let v=(PAYPAL_ME||LS.get("el.paypal","")||"").trim();if(!v)return"";if(/^https?:\/\//i.test(v))return v;v=v.replace(/^(www\.)?paypal\.me\//i,"").replace(/^\/+|\/+$/g,"");return/^[A-Za-z0-9._-]{2,40}$/.test(v)?"https://paypal.me/"+v:""}
-function payBox(own){const u=ppUrl();
- return`<div class="card stack" style="margin-top:16px"><h3 style="margin:0">Get Premium</h3>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Pay with PayPal</a><p class="small mute" style="margin:0">PayPal opens in a new page. After you pay, send your account name to the owner so Premium can be unlocked for you.</p>`:`<p class="small mute" style="margin:0">The payment link is not set up yet.</p>`}
- ${own?`<label class="f" for="ppl">Owner: your PayPal.Me link or username (never your password)<input type="text" id="ppl" autocapitalize="off" placeholder="paypal.me/yourname" value="${esc(LS.get("el.paypal",""))}"></label><button class="btn ghost sm" data-act="paySave">Save link</button>`:""}</div>`}
 function vPremium(){
  const own=isOwner();
  app.innerHTML=`<button class="back" data-act="goHome">← ${t("back")}</button>
@@ -1530,8 +1525,7 @@ function vPremium(){
  <section class="premium-intro"><div><span class="premium-kicker">BUILT FOR YOUR NEXT LEVEL</span><h2>Practice more. Improve faster.</h2><p>Choose the Premium tier that matches your learning goals. Every higher tier includes the benefits of the tiers below it.</p></div><div class="premium-stat"><b>7</b><span>Premium tiers</span></div></section>
  <div class="tiers ${own?"":"locked"}">${TIERS.map((T,i)=>`<article class="tier t${i}${own&&S.tier===T.id?" act":""}" style="--tc:${T.c};--i:${i}"><div class="tier-top"><div><div class="rar">TIER ${String(i+1).padStart(2,"0")} / 07</div><h3><span class="dw">${T.name}</span></h3><p class="tier-tagline">${["A great start for building a daily habit.","Extra chances to practise and get help.","More room to retry and review your results.","Create your own spelling practice and take on timed challenges.","Build confidence with more attempts and writing guidance.","See your learning progress and understand your skills.","The complete ELAC Premium experience."][i]}</p></div><span class="tier-emblem">${["✧","✦","◈","✹","♛","✺","★"][i]}</span></div><div class="tier-benefits-title">INCLUDED BENEFITS</div><ul>${T.perks.map(p=>`<li><span class="perk-check">✓</span><span>${p}</span></li>`).join("")}</ul>${i?`<div class="inc">Includes everything in ${TIERS[i-1].name} and below</div>`:""}<div class="tier-action">${own?(S.tier===T.id?`<span class="unl">✓ ${t("active")}</span>`:`<button class="btn sm" data-act="pickTier" data-id="${T.id}">${t("useTier")}</button>`):`<span class="lk">🔒 ${t("locked")}</span>`}</div></article>`).join("")}</div>
  <section class="premium-footer"><div class="premium-kicker">YOUR LEARNING, YOUR PACE</div><h2>Keep practising. Keep progressing.</h2><p>Premium tier benefits build on one another, from extra test attempts to deeper progress insights and the full set of available practice features.</p><div class="premium-pills"><span>📚 Learn</span><span>🎯 Practise</span><span>📈 Track progress</span><span>🏆 Challenge yourself</span></div></section>
- ${payBox(own)}
- <p class="small mute" style="margin-top:16px">Premium tier selection is currently controlled by the site owner. Payment does not automatically activate access.</p>`;
+ <p class="small mute" style="margin-top:16px">Premium access is managed by the site owner.</p>`;
 }
 const rerender=()=>{const y=window.scrollY;vSettings();window.scrollTo(0,y)};
 function seg(k,opts){return`<div class="seg" role="group">${opts.map(([v,l])=>`<button class="${String(S.set[k])===String(v)?"on":""}" aria-pressed="${String(S.set[k])===String(v)}" data-act="set" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div>`}
@@ -1637,7 +1631,6 @@ const H={
  ownerMenu(){OM=!OM;header()},
  seeCode(){go(vCode)},
  async copyCode(){const x=await getSrc();let ok=false;try{await navigator.clipboard.writeText(x);ok=true}catch(e){}if(!ok){try{const ta=document.createElement("textarea");ta.value=x;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove()}catch(e){}}toast(ok?"Code copied.":"Copy was blocked here. Open the site in Chrome and try again.")},
- paySave(){const v=($("#ppl").value||"").trim();LS.set("el.paypal",v);if(v&&!ppUrl()){toast("That does not look like a PayPal.Me link.");LS.set("el.paypal","");return}toast(v?"PayPal link saved.":"PayPal link removed.");vPremium()},
  set(el){const k=el.dataset.k,v=el.dataset.v;S.set[k]=/^\d+$/.test(v)?Number(v):v;save();applySettings();rerender()},
  tog(el){const k=el.dataset.k;S.set[k]=!S.set[k];save();applySettings();rerender()},
  testVoice(){speak("Hello. I am your English coach. Listen and repeat: rhythm.")},
