@@ -1356,20 +1356,32 @@ function vAccent(tab){
 function accRate(ok,w){if(ok)S.acc[w]=1;save()}
 function accSay(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,st=stageOf(S.profile.level||1),w=PW[st][AC.i];
- const selfCheck=msg=>{AC.busy=false;AC.res={ok:false,self:true,html:`${esc(msg)}<br>Say the word, listen again, then tell me how it went.`};vAccent("say")};
- if(!SR){selfCheck("Speech checking is not available in this viewer. Open the site in Chrome to get an automatic check.");return}
- let rec;try{rec=new SR()}catch(e){selfCheck("The microphone is blocked here.");return}
+ const show=msg=>{AC.busy=false;AC.res={ok:false,self:true,html:`${esc(msg)}<br>Tap Listen to hear the word, then try Say it again.`};vAccent("say")};
+ if(!window.isSecureContext){show("Microphone access needs a secure HTTPS connection. Open the official ELAC website.");return}
+ if(!SR){show("Automatic speech checking is not supported in this browser. Open ELAC in Google Chrome and allow microphone access.");return}
+ let rec;try{rec=new SR()}catch(e){show("The microphone service could not start. Try opening ELAC in Google Chrome.");return}
  rec.lang=S.set.vLang||"en-US";rec.interimResults=false;rec.maxAlternatives=5;AC.busy=true;AC.res=null;vAccent("say");
- let got=false;
- rec.onresult=ev=>{got=true;AC.busy=false;const alts=[...ev.results[0]].map(a=>normW(a.transcript.split(" ")[0]===undefined?"":a.transcript)),all=[...ev.results[0]].map(a=>String(a.transcript).trim()),tg=normW(w[0]);
-  const hit=ev.results[0].length&&[...ev.results[0]].some(a=>normW(a.transcript)===tg);
+ let got=false,finished=false;
+ const finish=()=>{if(finished)return;finished=true;AC.busy=false};
+ rec.onresult=ev=>{if(got)return;got=true;finish();const all=[...ev.results[0]].map(a=>String(a.transcript).trim()),tg=normW(w[0]);
+  const hit=[...ev.results[0]].some(a=>normW(a.transcript)===tg);
   if(hit){accRate(true,w[0]);AC.res={ok:true,html:`<b>Great!</b> I heard “${esc(w[0])}”. Your accent is clear on this word.`}}
-  else{const top=all[0]||"",hw=normW(top.replace(/\s+/g,"")),[msg,k]=accTip(tg,hw);
+  else{const top=all[0]||"",hw=normW(top.replace(/\\s+/g,"")),[msg,k]=accTip(tg,hw);
    AC.res={ok:false,html:`<b>Not quite.</b> I heard “${esc(top)||"nothing clear"}”. The word is “${esc(w[0])}”.${msg?`<br>${esc(msg)}`:""}${k?`<br>${esc(ATIP[k])}`:`<br>Listen again, say it slowly, then try once more.`}`}}
   vAccent("say")};
- rec.onerror=ev=>{if(got)return;const e=ev&&ev.error||"";if(e==="no-speech"){AC.busy=false;AC.res={ok:false,html:"I did not hear anything. Tap Say it and speak after the beep."};vAccent("say")}else selfCheck("The microphone is blocked here. In Chrome, allow the microphone for this site.")};
- rec.onend=()=>{if(AC.busy&&!got){AC.busy=false;AC.res={ok:false,html:"I did not hear anything. Tap Say it and try again."};vAccent("say")}};
- try{rec.start()}catch(e){selfCheck("The microphone could not start.")}}
+ rec.onerror=ev=>{if(got)return;const e=ev&&ev.error||"";finish();
+  const messages={
+   "not-allowed":"Microphone permission is blocked. Open your browser's site settings, allow the microphone for ELAC, then reload the page.",
+   "service-not-allowed":"Your browser or device blocked speech recognition. Try ELAC in Google Chrome.",
+   "audio-capture":"No working microphone was found. Check your device microphone and try again.",
+   "network":"Speech recognition could not connect to its service. Check your internet connection and try again.",
+   "no-speech":"I did not hear anything. Tap Say it and speak clearly after the microphone starts.",
+   "aborted":"Microphone check was stopped. Tap Say it to try again."
+  };
+  AC.res={ok:false,self:true,html:`${esc(messages[e]||"The microphone check failed. Check microphone permission and try again in Google Chrome.")}<br>Tap Listen to hear the word, then try Say it again.`};vAccent("say")};
+ rec.onend=()=>{if(!got&&!finished){finish();AC.res={ok:false,html:"I did not hear anything. Tap Say it and speak clearly after the microphone starts."};vAccent("say")}};
+ try{rec.start()}catch(e){show("The microphone could not start. Check permission and try again.")}}
+
 let AG=null;
 function accGame(){const qs=[];for(let n=0;n<8;n++){const g=PAIRS[Math.floor(Math.random()*PAIRS.length)],p=g[1][Math.floor(Math.random()*g[1].length)],k=Math.random()<.5?0:1;qs.push({k:g[0],ans:p[k],opts:shuffle(p.slice())})}AG={qs,i:0,s:0,done:false};vAccGame()}
 function vAccGame(){
