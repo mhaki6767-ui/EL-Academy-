@@ -1587,7 +1587,7 @@ function vSettings(){
  app.innerHTML=body;
 }
 /* ---------- owner ---------- */
-async function sha(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return"f"+h}}
+async function sha(s){if(!globalThis.crypto||!crypto.subtle||!globalThis.TextEncoder)throw new Error("secure-hash-unavailable");const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 let SRC="";
 async function getSrc(){if(SRC)return SRC;try{const r=await fetch(location.href);if(r.ok){const x=await r.text();if(x.length>5000){SRC=x;return SRC}}}catch(e){}SRC="<!DOCTYPE html>\n"+document.documentElement.outerHTML;return SRC}
 async function vCode(){
@@ -1613,8 +1613,8 @@ const H={
   if(S.owner&&id===aid(S.owner.name)){e.textContent="That name belongs to the owner. Use the owner sign in below.";return}
   if(pw.length<4){e.textContent="Type a password with at least 4 characters.";return}
   const A=LS.get("el.accounts",{}),a=A[id];
-  if(a&&a.hash){if(await sha(a.salt+pw)!==a.hash){e.textContent="That password is not right for this name. Try again.";return}}
-  else{const salt=Math.random().toString(36).slice(2);A[id]=Object.assign(a||{name:raw,made:Date.now()},{salt,hash:await sha(salt+pw)});LS.set("el.accounts",A)}
+  if(a&&a.hash){let check;try{check=await sha(a.salt+pw)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Open ELAC in an updated browser over HTTPS.";return}if(check!==a.hash){e.textContent="That password is not right for this name. Try again.";return}}
+  else{const salt=Math.random().toString(36).slice(2);let hash;try{hash=await sha(salt+pw)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Open ELAC in an updated browser over HTTPS.";return}A[id]=Object.assign(a||{name:raw,made:Date.now()},{salt,hash});LS.set("el.accounts",A)}
   H._enter(id,raw)},
  showpw(el){const i=$("#pw");if(i)i.type=el.checked?"text":"password"},
  resetPw(el){const A=LS.get("el.accounts",{}),id=el.dataset.id;if(A[id]){delete A[id].hash;delete A[id].salt;LS.set("el.accounts",A)}toast("Password cleared. The next sign in sets a new one.");go(vOwnerPanel)},
@@ -1624,8 +1624,8 @@ const H={
  ownerSetupV(){go(vOwnerSetup)},ownerLoginV(){go(vOwnerLogin)},
  async ownerSave(){const n=$("#on").value.trim(),p=$("#op").value,p2=$("#op2").value,e=$("#err");
   if(!n){e.textContent="Enter your name.";return}if(p.length<4){e.textContent="The passcode needs at least 4 characters.";return}if(p!==p2){e.textContent="The two passcodes do not match.";return}
-  const salt=Math.random().toString(36).slice(2);S.owner={name:n,salt,hash:await sha(salt+p)};LS.set("el.owner",S.owner);LS.set("el.device",true);LS.set("el.current","owner");loadState();applySettings();go(vReception)},
- async ownerLogin(){const p=$("#lp").value,e=$("#err");if(await sha(S.owner.salt+p)!==S.owner.hash){e.textContent="That passcode is not right. Try again.";return}
+  const salt=Math.random().toString(36).slice(2);let hash;try{hash=await sha(salt+p)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Open ELAC in an updated browser over HTTPS.";return}S.owner={name:n,salt,hash};LS.set("el.owner",S.owner);LS.set("el.device",true);LS.set("el.current","owner");loadState();applySettings();go(vReception)},
+ async ownerLogin(){const p=$("#lp").value,e=$("#err");let check;try{check=await sha(S.owner.salt+p)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Open ELAC in an updated browser over HTTPS.";return}if(check!==S.owner.hash){e.textContent="That passcode is not right. Try again.";return}
   LS.set("el.device",true);LS.set("el.current","owner");loadState();applySettings();go(vReception)},
  ownerPanel(){go(vOwnerPanel)},
  ownerMenu(){OM=!OM;header()},
