@@ -101,6 +101,46 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tier{padding:21px!important;gap:12px!important}.tier-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.tier-tagline{font-size:13px;color:var(--mute);line-height:1.5;margin:5px 0 0;max-width:440px}.tier-emblem{font-size:30px;color:var(--tc);text-shadow:0 0 22px var(--tc);padding:5px 10px}.tier-benefits-title{font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--tc);margin-top:5px}.tier ul{list-style:none;padding:0;margin:0;gap:8px}.tier ul li{display:flex;align-items:flex-start;gap:9px;line-height:1.45}.perk-check{display:inline-grid;place-items:center;flex:0 0 19px;width:19px;height:19px;border-radius:50%;background:color-mix(in srgb,var(--tc) 20%,transparent);color:var(--tc);font-size:12px;font-weight:900}.tier .inc{padding-top:10px;border-top:1px solid color-mix(in srgb,var(--tc) 20%,transparent);font-size:12px}.tier-action{display:flex;justify-content:flex-end;align-items:center;margin-top:3px}.premium-footer{margin-top:26px;padding:24px;border-radius:20px;border:1px solid rgba(169,184,255,.2);background:linear-gradient(135deg,rgba(38,48,84,.42),rgba(16,20,36,.7))}
 @media(max-width:560px){.premium-intro{align-items:flex-start}.premium-stat{flex-basis:68px;height:68px}.premium-hero{padding:22px 16px!important}.tier{padding:17px!important}}
 </style>
+<style>
+
+/* ELAC interaction polish: consistent motion, responsive feedback, and accessible focus. */
+:root{scroll-behavior:smooth}
+@keyframes elac-enter{from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes elac-pop{0%{transform:scale(.96)}65%{transform:scale(1.025)}100%{transform:scale(1)}}
+@keyframes elac-shimmer{0%{background-position:180% 0}100%{background-position:-180% 0}}
+#app{animation:elac-enter .38s cubic-bezier(.2,.7,.2,1) both}
+#app .card,#app .tile,#app .stage,#app .setbox,#app .tier,#app .premium-hero,#app .premium-footer{animation:elac-enter .42s cubic-bezier(.2,.7,.2,1) both}
+#app .card:nth-child(2),#app .tile:nth-child(2),#app .stage:nth-child(2),#app .setbox:nth-child(2),#app .tier:nth-child(2){animation-delay:.035s}
+#app .card:nth-child(3),#app .tile:nth-child(3),#app .stage:nth-child(3),#app .setbox:nth-child(3),#app .tier:nth-child(3){animation-delay:.07s}
+button,.btn,.chip,.lg,.lv,.lvb,.dbtn,.rv,.tile.tilebtn,.iconbtn,.accchip,.wbtn{transition:transform .18s ease,border-color .2s ease,background-color .2s ease,box-shadow .2s ease,filter .2s ease}
+button:not(:disabled):active,.btn:not(:disabled):active,.tile.tilebtn:active{transform:scale(.975)}
+button:disabled{cursor:not-allowed}
+.btn:not(:disabled):hover,.iconbtn:hover,.chip:hover,.lg:hover,.lv:hover,.lvb:hover:not(:disabled),.rv:hover,.wbtn:hover{filter:brightness(1.08);box-shadow:0 5px 18px rgba(123,151,255,.12)}
+.card,.tile,.stage,.setbox,.tier,.premium-hero,.premium-footer,.wi{transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease}
+@media(hover:hover) and (pointer:fine){
+ #app .card:hover,#app .setbox:hover,#app .tier:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 12px 32px rgba(0,0,0,.18)}
+ #app .tile:not(.tilebtn):hover,#app .stage:hover{transform:translateY(-3px)}
+}
+input[type=text],input[type=password],textarea,select{transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease}
+input[type=text]:focus,input[type=password]:focus,textarea:focus,select:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}
+.opt{transition:transform .16s ease,border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+.opt:not(:disabled):hover{transform:translateX(3px);border-color:var(--accent)}
+.opt.sel,.opt.ok{animation:elac-pop .22s ease-out}
+.bnav button{transition:background .2s ease,color .2s ease,transform .2s ease}
+.bnav button:active{transform:translateY(-2px)}
+.bar2 i{position:relative;overflow:hidden}
+.bar2 i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.25) 50%,transparent 80%);background-size:200% 100%;animation:elac-shimmer 2.8s ease-in-out infinite}
+.ov{animation:elac-enter .2s ease-out both}
+.md{animation:elac-pop .24s ease-out both}
+#toast.on{box-shadow:0 10px 30px rgba(0,0,0,.28)}
+:focus-visible{border-radius:8px}
+@media(prefers-reduced-motion:reduce){
+ :root{scroll-behavior:auto}
+ #app,#app .card,#app .tile,#app .stage,#app .setbox,#app .tier,#app .premium-hero,#app .premium-footer,.ov,.md{animation:none!important}
+ .bar2 i::after{animation:none!important}
+}
+
+</style>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
