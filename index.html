@@ -206,7 +206,7 @@ main{position:relative;z-index:1}
 body.hasnav main{padding-bottom:110px}
 .dw{position:relative;display:inline-block;padding:.08em .5em}
 .dw .ring{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
-.dw .ring rect{fill:none;stroke:var(--tc,var(--accent));stroke-width:var(--dotw,4.5px);stroke-linecap:round;stroke-dasharray:0 var(--dotgap,12px);animation:march 9s linear infinite;opacity:.9}
+.dw .ring rect{fill:none;stroke:var(--tc,var(--accent));stroke-width:var(--dotw,3px);stroke-linecap:round;stroke-dasharray:0 var(--dotgap,10px);animation:march 10s linear infinite;opacity:.82}
 @keyframes march{to{stroke-dashoffset:var(--dotspan,-120px)}}
 .brow{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;margin-top:8px;font-size:14px}
 .bar2{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar2 i{display:block;height:100%;background:var(--accent);transition:width .6s cubic-bezier(.2,.7,.2,1)}
@@ -1047,7 +1047,7 @@ function speak(text){
   u.onerror=ev=>{if(ev&&ev.error&&ev.error!=="canceled"&&ev.error!=="interrupted")toast("Voice is blocked here. Open this site in Chrome to hear words.")};
   ss.speak(u);if(ss.paused)ss.resume()}catch(e){toast("Voice is blocked here. Open this site in Chrome to hear words.")}}
 function beep(ok){try{const A=new(window.AudioContext||window.webkitAudioContext)(),o=A.createOscillator(),g=A.createGain();o.type="sine";o.frequency.value=ok?880:220;g.gain.value=S.set.vol;o.connect(g);g.connect(A.destination);o.start();o.stop(A.currentTime+(ok?.12:.25))}catch(e){}}
-function applySettings(){const r=document.documentElement;r.style.setProperty("--accent",COLORS[S.set.color]||COLORS.blue);const m=document.querySelector("main");if(m)m.style.zoom={s:.92,m:1,l:1.12,xl:1.25}[S.set.size]||1;r.classList.toggle("no-rings",!S.set.rings);r.classList.toggle("calm",S.set.motion==="reduced");const ds={s:[3.5,9],m:[4.5,12],l:[6,15]}[S.set.dotsz]||[4.5,12];r.style.setProperty("--dotw",ds[0]+"px");r.style.setProperty("--dotgap",ds[1]+"px");r.style.setProperty("--dotspan",(-ds[1]*10)+"px");
+function applySettings(){const r=document.documentElement;r.style.setProperty("--accent",COLORS[S.set.color]||COLORS.blue);const m=document.querySelector("main");if(m)m.style.zoom={s:.92,m:1,l:1.12,xl:1.25}[S.set.size]||1;r.classList.toggle("no-rings",!S.set.rings);r.classList.toggle("calm",S.set.motion==="reduced");const ds={s:[2.3,8],m:[3,10],l:[3.8,12]}[S.set.dotsz]||[3,10];r.style.setProperty("--dotw",ds[0]+"px");r.style.setProperty("--dotgap",ds[1]+"px");r.style.setProperty("--dotspan",(-ds[1]*10)+"px");
  r.style.setProperty("--bg",{black:"#000",navy:"#050a1a",charcoal:"#121418"}[S.set.bg]||"#000");
  r.style.setProperty("--body",{default:'"Figtree","Segoe UI",system-ui,sans-serif',easy:'"Lexend","Segoe UI",system-ui,sans-serif',classic:'Georgia,"Times New Roman",serif'}[S.set.font]||'"Figtree",sans-serif');
  document.body.style.lineHeight=S.set.lineh==="relaxed"?"1.75":"1.5";
