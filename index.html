@@ -4,6 +4,11 @@
 <meta name="google-site-verification" content="DgVhScvp1GeCvTtaZX6Q2nwiF2TPtGsATFJo2JumqJs" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>ELAC | EL Academic Center</title>
 <meta name="description" content="ELAC (EL Academic Center) is an online English learning website with lessons, sentence building, vocabulary, spelling and pronunciation practice, quizzes, and progress tracking.">
 <meta name="keywords" content="ELAC, EL Academic Center, English learning, online English lessons, English practice, vocabulary, grammar">
@@ -1765,6 +1770,13 @@ applyLang();
 applySettings();
 header();
 if(S.user&&S.profile.name)vReception();else vWelcome();
+
+/* ELAC installable app support */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
