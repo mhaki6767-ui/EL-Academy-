@@ -1683,8 +1683,8 @@ const H={
  async start(){const e=$("#err"),raw=($("#nm").value||"").trim().replace(/\s+/g," "),id=aid(raw),pw=$("#pw")?$("#pw").value:"";
   if(!/^[\p{L}\p{N}._ -]{2,20}$/u.test(raw)){e.textContent="Use 2 to 20 letters or numbers. Spaces, dots, dashes and underscores are fine.";return}
   if(S.owner&&id===aid(S.owner.name)){e.textContent="That name belongs to the owner. Use the owner sign in below.";return}
-  if(pw.length<((a&&a.hash)?4:8)){e.textContent=(a&&a.hash)?"Type your existing password.":"Use a new password with at least 8 characters.";return}
   const A=LS.get("el.accounts",{}),a=A[id];
+  if(pw.length<((a&&a.hash)?4:8)){e.textContent=(a&&a.hash)?"Type your existing password.":"Use a new password with at least 8 characters.";return}
   if(a&&a.hash){let check;try{check=await verifyPasswordRecord(a,pw)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Open ELAC in an updated browser over HTTPS.";return}if(!check.ok){e.textContent="That password is not right for this name. Try again.";return}if(check.upgrade){try{Object.assign(a,await makePasswordRecord(pw));A[id]=a;LS.set("el.accounts",A)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Please try again.";return}}}
   else{let record;try{record=await makePasswordRecord(pw)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Open ELAC in an updated browser over HTTPS.";return}A[id]=Object.assign(a||{name:raw,made:Date.now()},record);LS.set("el.accounts",A)}
   H._enter(id,raw)},
