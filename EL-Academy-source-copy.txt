@@ -1173,11 +1173,11 @@ function vWelcome(){
  const hasOwner=!!S.owner,ac=Object.entries(S.accounts||{});
  app.innerHTML=`<div class="welcome stack"><div class="hero"><h1>${t("wH").replace("EL",`<span class="dw">EL</span>`)}</h1><p>${t("wP")}</p></div>
  <div class="card stack">${langChips()}<label class="f" for="nm">Account name<input type="text" id="nm" autocomplete="username" autocapitalize="off" maxlength="20" placeholder="Type an account name"></label>
- <label class="f" for="pw">Password<input type="password" id="pw" autocomplete="current-password" maxlength="40" placeholder="At least 4 characters"></label>
+ <label class="f" for="pw">Password<input type="password" id="pw" autocomplete="current-password" maxlength="40" placeholder="At least 8 characters"></label>
  <label class="small mute" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="showpw" data-act="showpw" style="width:auto"> Show password</label>
  <div id="err" class="small" style="color:var(--bad)" role="alert"></div>
  <button class="btn" data-act="start">${t("cont")}</button>
- <p class="small mute" style="margin:0">No email needed. New name and password make a new account. The same name and password sign you back in. Accounts are saved on this device only. If you forget a password, the owner can reset it.</p>
+ <p class="small mute" style="margin:0">No email needed. New name and password make a new account. The same name and password sign you back in. Accounts are saved on this device only. New passwords need at least 8 characters.</p>
  ${ac.length?`<div><div class="small mute" style="margin-bottom:6px;font-weight:700">Accounts on this device</div><div class="chips">${ac.map(([id,a])=>`<button class="chip2 acch" data-act="pickAcc" data-id="${esc(id)}">${avatar(a.name,id,false)}${esc(a.name)}</button>`).join("")}</div></div>`:""}
  <p class="small mute" style="margin:0">${t("areOwner")} <button class="back" style="margin:0" data-act="${hasOwner?"ownerLoginV":"ownerSetupV"}">${hasOwner?t("signIn"):t("setupOwner")}</button></p></div></div>`;
  const n=$("#nm");if(n)n.focus();
@@ -1634,6 +1634,32 @@ function vSettings(){
 }
 /* ---------- owner ---------- */
 async function sha(s){if(!globalThis.crypto||!crypto.subtle||!globalThis.TextEncoder)throw new Error("secure-hash-unavailable");const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const PASSWORD_KDF="PBKDF2-SHA256",PASSWORD_ITERATIONS=310000;
+const hexBytes=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+async function makePasswordRecord(password){
+ if(!globalThis.crypto||!crypto.subtle||!crypto.getRandomValues||!globalThis.TextEncoder)throw new Error("secure-hash-unavailable");
+ const salt=crypto.getRandomValues(new Uint8Array(16));
+ const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+ const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:PASSWORD_ITERATIONS},key,256);
+ return {salt:hexBytes(salt),hash:hexBytes(bits),algorithm:PASSWORD_KDF,iterations:PASSWORD_ITERATIONS};
+}
+async function verifyPasswordRecord(record,password){
+ if(record&&record.algorithm===PASSWORD_KDF&&Number.isInteger(record.iterations)&&record.iterations>=100000&&record.iterations<=1000000){
+  if(!globalThis.crypto||!crypto.subtle||!globalThis.TextEncoder)throw new Error("secure-hash-unavailable");
+  const salt=new Uint8Array((String(record.salt||"").match(/.{2}/g)||[]).map(x=>parseInt(x,16)));
+  if(salt.length!==16)return {ok:false,upgrade:false};
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:record.iterations},key,256);
+  const actual=hexBytes(bits),expected=String(record.hash||"");
+  let diff=actual.length^expected.length;for(let i=0;i<Math.max(actual.length,expected.length);i++)diff|=(actual.charCodeAt(i)||0)^(expected.charCodeAt(i)||0);
+  return {ok:diff===0,upgrade:false};
+ }
+ if(record&&record.hash&&record.salt){
+  const oldHash=await sha(record.salt+password);
+  return {ok:oldHash===record.hash,upgrade:oldHash===record.hash};
+ }
+ return {ok:false,upgrade:false};
+}
 let SRC="";
 async function getSrc(){if(SRC)return SRC;try{const r=await fetch(location.href);if(r.ok){const x=await r.text();if(x.length>5000){SRC=x;return SRC}}}catch(e){}SRC="<!DOCTYPE html>\n"+document.documentElement.outerHTML;return SRC}
 async function vCode(){
@@ -1657,10 +1683,10 @@ const H={
  async start(){const e=$("#err"),raw=($("#nm").value||"").trim().replace(/\s+/g," "),id=aid(raw),pw=$("#pw")?$("#pw").value:"";
   if(!/^[\p{L}\p{N}._ -]{2,20}$/u.test(raw)){e.textContent="Use 2 to 20 letters or numbers. Spaces, dots, dashes and underscores are fine.";return}
   if(S.owner&&id===aid(S.owner.name)){e.textContent="That name belongs to the owner. Use the owner sign in below.";return}
-  if(pw.length<4){e.textContent="Type a password with at least 4 characters.";return}
+  if(pw.length<((a&&a.hash)?4:8)){e.textContent=(a&&a.hash)?"Type your existing password.":"Use a new password with at least 8 characters.";return}
   const A=LS.get("el.accounts",{}),a=A[id];
-  if(a&&a.hash){let check;try{check=await sha(a.salt+pw)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Open ELAC in an updated browser over HTTPS.";return}if(check!==a.hash){e.textContent="That password is not right for this name. Try again.";return}}
-  else{const salt=Math.random().toString(36).slice(2);let hash;try{hash=await sha(salt+pw)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Open ELAC in an updated browser over HTTPS.";return}A[id]=Object.assign(a||{name:raw,made:Date.now()},{salt,hash});LS.set("el.accounts",A)}
+  if(a&&a.hash){let check;try{check=await verifyPasswordRecord(a,pw)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Open ELAC in an updated browser over HTTPS.";return}if(!check.ok){e.textContent="That password is not right for this name. Try again.";return}if(check.upgrade){try{Object.assign(a,await makePasswordRecord(pw));A[id]=a;LS.set("el.accounts",A)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Please try again.";return}}}
+  else{let record;try{record=await makePasswordRecord(pw)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Open ELAC in an updated browser over HTTPS.";return}A[id]=Object.assign(a||{name:raw,made:Date.now()},record);LS.set("el.accounts",A)}
   H._enter(id,raw)},
  showpw(el){const i=$("#pw");if(i)i.type=el.checked?"text":"password"},
  resetPw(el){const A=LS.get("el.accounts",{}),id=el.dataset.id;if(A[id]){delete A[id].hash;delete A[id].salt;LS.set("el.accounts",A)}toast("Password cleared. The next sign in sets a new one.");go(vOwnerPanel)},
@@ -1669,9 +1695,9 @@ const H={
  acc(){const lv=S.profile.level?lvName(S.profile.level):"No level chosen yet";modal(`<div style="display:grid;justify-items:center;gap:6px;text-align:center">${avatar(S.profile.name,S.user,isOwner(),true)}<h3 style="margin:0">${esc(S.profile.name)}${isOwner()?" · Owner":""}</h3><span class="mute small">${esc(lv)}</span><span class="mute small">${S.stats.r} right · ${S.stats.w} wrong${S.streak.n?" · "+S.streak.n+" day streak":""}</span></div><div class="row" style="justify-content:center"><button class="btn" data-act="ownerOut">Switch account</button><button class="btn ghost" data-act="closeModal">Close</button></div>`)},
  ownerSetupV(){go(vOwnerSetup)},ownerLoginV(){go(vOwnerLogin)},
  async ownerSave(){const n=$("#on").value.trim(),p=$("#op").value,p2=$("#op2").value,e=$("#err");
-  if(!n){e.textContent="Enter your name.";return}if(p.length<4){e.textContent="The passcode needs at least 4 characters.";return}if(p!==p2){e.textContent="The two passcodes do not match.";return}
-  const salt=Math.random().toString(36).slice(2);let hash;try{hash=await sha(salt+p)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Open ELAC in an updated browser over HTTPS.";return}S.owner={name:n,salt,hash};LS.set("el.owner",S.owner);LS.set("el.device",true);LS.set("el.current","owner");loadState();applySettings();go(vReception)},
- async ownerLogin(){const p=$("#lp").value,e=$("#err");let check;try{check=await sha(S.owner.salt+p)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Open ELAC in an updated browser over HTTPS.";return}if(check!==S.owner.hash){e.textContent="That passcode is not right. Try again.";return}
+  if(!n){e.textContent="Enter your name.";return}if(p.length<8){e.textContent="The passcode needs at least 8 characters.";return}if(p!==p2){e.textContent="The two passcodes do not match.";return}
+  let record;try{record=await makePasswordRecord(p)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Open ELAC in an updated browser over HTTPS.";return}S.owner=Object.assign({name:n},record);LS.set("el.owner",S.owner);LS.set("el.device",true);LS.set("el.current","owner");loadState();applySettings();go(vReception)},
+ async ownerLogin(){const p=$("#lp").value,e=$("#err");let check;try{check=await verifyPasswordRecord(S.owner,p)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Open ELAC in an updated browser over HTTPS.";return}if(!check.ok){e.textContent="That passcode is not right. Try again.";return}if(check.upgrade){try{S.owner=Object.assign(S.owner,await makePasswordRecord(p));LS.set("el.owner",S.owner)}catch(err){e.textContent="Secure password protection is unavailable in this browser. Please try again.";return}}
   LS.set("el.device",true);LS.set("el.current","owner");loadState();applySettings();go(vReception)},
  ownerPanel(){go(vOwnerPanel)},
  ownerMenu(){OM=!OM;header()},
