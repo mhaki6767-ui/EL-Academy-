@@ -3,7 +3,7 @@
 <head>
 <meta name="google-site-verification" content="DgVhScvp1GeCvTtaZX6Q2nwiF2TPtGsATFJo2JumqJs" />
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#000000">
@@ -105,6 +105,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .premium-stat b{font-size:30px;color:#c5ceff;line-height:1}.premium-stat span{font-size:10px;color:var(--mute);font-weight:800}
 .tier{padding:21px!important;gap:12px!important}.tier-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.tier-tagline{font-size:13px;color:var(--mute);line-height:1.5;margin:5px 0 0;max-width:440px}.tier-emblem{font-size:30px;color:var(--tc);text-shadow:0 0 22px var(--tc);padding:5px 10px}.tier-benefits-title{font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--tc);margin-top:5px}.tier ul{list-style:none;padding:0;margin:0;gap:8px}.tier ul li{display:flex;align-items:flex-start;gap:9px;line-height:1.45}.perk-check{display:inline-grid;place-items:center;flex:0 0 19px;width:19px;height:19px;border-radius:50%;background:color-mix(in srgb,var(--tc) 20%,transparent);color:var(--tc);font-size:12px;font-weight:900}.tier .inc{padding-top:10px;border-top:1px solid color-mix(in srgb,var(--tc) 20%,transparent);font-size:12px}.tier-action{display:flex;justify-content:flex-end;align-items:center;margin-top:3px}.premium-footer{margin-top:26px;padding:24px;border-radius:20px;border:1px solid rgba(169,184,255,.2);background:linear-gradient(135deg,rgba(38,48,84,.42),rgba(16,20,36,.7))}
 @media(max-width:560px){.premium-intro{align-items:flex-start}.premium-stat{flex-basis:68px;height:68px}.premium-hero{padding:22px 16px!important}.tier{padding:17px!important}}
+
+/* ELAC installable app controls */
+#elac-install-app{position:fixed;z-index:9998;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:11px 16px;background:#7b97ff;color:#05070d;font:700 14px/1.2 var(--body);box-shadow:0 8px 28px #0009;display:none;align-items:center;gap:8px;cursor:pointer}
+#elac-install-app:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:600px){#elac-install-app{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:10px 14px}}
 </style>
 <style>
 
@@ -1803,6 +1808,27 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
   });
 }
+
+/* ELAC mobile app installation */
+(()=>{
+ let installPrompt=null;
+ const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+ const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const isAndroid=()=>/android/i.test(navigator.userAgent);
+ const btn=document.createElement("button");
+ btn.id="elac-install-app";btn.type="button";btn.setAttribute("aria-label","Install ELAC app");
+ btn.textContent="⬇ Install ELAC";document.body.appendChild(btn);
+ const show=()=>{if(!standalone()&&(isIOS()||isAndroid()||installPrompt))btn.style.display="inline-flex"};
+ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;show()});
+ window.addEventListener("appinstalled",()=>{installPrompt=null;btn.style.display="none"});
+ btn.addEventListener("click",async()=>{
+  if(installPrompt){installPrompt.prompt();try{await installPrompt.userChoice}catch(e){}installPrompt=null;return}
+  if(isIOS())alert("Install ELAC on your iPhone:\\n1. Open this website in Safari.\\n2. Tap the Share button.\\n3. Choose Add to Home Screen.\\n4. Tap Add.");
+  else if(isAndroid())alert("To install ELAC, open your browser menu (⋮) and choose Install app or Add to Home screen.");
+ });
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",show,{once:true});else show();
+ window.addEventListener("pageshow",show);
+})();
 </script>
 </body>
 </html>
