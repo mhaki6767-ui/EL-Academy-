@@ -218,8 +218,10 @@ main{position:relative;z-index:1}
 body.hasnav main{padding-bottom:110px}
 .dw{position:relative;display:inline-block;padding:.08em .5em}
 .dw .ring{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
-.dw .ring rect{fill:none;stroke:var(--tc,var(--accent));stroke-width:var(--dotw,1.6px);stroke-linecap:round;stroke-dasharray:0 var(--dotgap,14px);animation:march 12s linear infinite;opacity:.72}
-@keyframes march{to{stroke-dashoffset:var(--dotspan,-120px)}}
+.dw .ring circle{fill:var(--tc,var(--accent));opacity:.72;transform-box:fill-box;transform-origin:center;animation:planetTwinkle 3.8s ease-in-out infinite}
+.dw .ring circle:nth-child(3n){animation-delay:-1.2s}
+.dw .ring circle:nth-child(3n + 1){animation-delay:-2.4s}
+@keyframes planetTwinkle{0%,100%{opacity:.42;transform:scale(.78)}50%{opacity:.95;transform:scale(1.18)}}
 .brow{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;margin-top:8px;font-size:14px}
 .bar2{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar2 i{display:block;height:100%;background:var(--accent);transition:width .6s cubic-bezier(.2,.7,.2,1)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:8px}
@@ -1797,7 +1799,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="nm"|
  function size(){const d=Math.min(devicePixelRatio||1,2),k=K[S.set.dots]??1;w=innerWidth;h=innerHeight;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0);const n=Math.min(300,Math.round(w*h/9000*k));st=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:.5+Math.random()*1.2,p:Math.random()*6.28,v:.3+Math.random()*1.1,c:Math.random()<.2?"160,190,255":"255,255,255"}));cv.style.display=k?"block":"none"}
  function draw(t){cancelAnimationFrame(raf);ctx.clearRect(0,0,w,h);for(const s of st){const a=calm()?.5:.15+.6*(.5+.5*Math.sin(t/1000*s.v+s.p));ctx.fillStyle="rgba("+s.c+","+a+")";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill()}if(!calm()&&st.length)raf=requestAnimationFrame(draw)}
  window.reDots=()=>{size();draw(0)};window.reDots();addEventListener("resize",()=>window.reDots())}catch(e){}
- try{const ns="http://www.w3.org/2000/svg",add=()=>document.querySelectorAll(".dw:not([data-d])").forEach(el=>{el.dataset.d=1;const sv=document.createElementNS(ns,"svg"),r=document.createElementNS(ns,"rect");sv.setAttribute("class","ring");sv.setAttribute("aria-hidden","true");sv.appendChild(r);el.appendChild(sv);const fit=()=>{const w=el.offsetWidth,h=el.offsetHeight;sv.setAttribute("width",w);sv.setAttribute("height",h);r.setAttribute("x",1.5);r.setAttribute("y",1.5);r.setAttribute("width",Math.max(0,w-3));r.setAttribute("height",Math.max(0,h-3));r.setAttribute("rx",(h-3)/2);r.setAttribute("ry",(h-3)/2)};fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(el);else addEventListener("resize",fit)});new MutationObserver(()=>requestAnimationFrame(add)).observe(document.body,{childList:true,subtree:true})}catch(e){}})();
+ try{const ns="http://www.w3.org/2000/svg",add=()=>document.querySelectorAll(".dw:not([data-d])").forEach(el=>{el.dataset.d=1;const sv=document.createElementNS(ns,"svg");sv.setAttribute("class","ring");sv.setAttribute("aria-hidden","true");const count=13;for(let i=0;i<count;i++){const dot=document.createElementNS(ns,"circle");dot.setAttribute("r",i%5===0?"1.8":i%3===0?"1.35":"1");sv.appendChild(dot)}el.appendChild(sv);const fit=()=>{const w=el.offsetWidth,h=el.offsetHeight,cx=w/2,cy=h/2,rx=Math.max(0,w/2-2),ry=Math.max(0,h/2-2);sv.setAttribute("width",w);sv.setAttribute("height",h);[...sv.children].forEach((dot,i)=>{const angle=(i/count)*Math.PI*2+(i%2?.13:-.09),jitter=(i%4-1.5)*1.7;dot.setAttribute("cx",cx+Math.cos(angle)*(rx+jitter));dot.setAttribute("cy",cy+Math.sin(angle)*(ry+jitter*.65))})};fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(el);else addEventListener("resize",fit)});new MutationObserver(()=>requestAnimationFrame(add)).observe(document.body,{childList:true,subtree:true})}catch(e){}})();
 
 /* ---------- boot ---------- */
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{if(CUR&&CUR[0]===vSettings)rerender()}}catch(e){}
