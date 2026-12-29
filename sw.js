@@ -1,4 +1,4 @@
-const CACHE_NAME = "elac-app-v5";
+const CACHE_NAME = "elac-app-v6";
 const APP_FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-128.png"];
 
 self.addEventListener("install", event => {
