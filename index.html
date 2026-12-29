@@ -403,6 +403,9 @@ const pk=k=>{const n=k.slice(3);return(ACCT&&GLOBALK.indexOf(n)<0)?"el.u."+ACCT+
 const LS={get(k,d){try{const v=localStorage.getItem(pk(k));return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(pk(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(pk(k))}catch(e){}}};
 const S={owner:null,device:false,user:null,accounts:{},profile:{name:"",level:0},progress:{},learned:{},wlog:[],fc:{},stest:{},acc:{}};
 const save=()=>{if(!S.user)return;LS.set("el.profile",S.profile);LS.set("el.progress",S.progress);LS.set("el.learned",S.learned);LS.set("el.tries",S.tries);LS.set("el.missed",S.missed);LS.set("el.words",S.words);LS.set("el.streak",S.streak);LS.set("el.stats",S.stats);LS.set("el.lstats",S.lstats);LS.set("el.set",S.set);LS.set("el.wlog",S.wlog);LS.set("el.stest",S.stest);LS.set("el.fc",S.fc);LS.set("el.acc",S.acc||{})};
+ // Save the active learner's latest state when the browser backgrounds or closes the page.
+ window.addEventListener("pagehide",save);
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save()});
 const isOwner=()=>!!(S.owner&&S.device);
 
 const $=s=>document.querySelector(s);
@@ -1714,7 +1717,7 @@ const H={
  testVoice(){speak("Hello. I am your English coach. Listen and repeat: rhythm.")},
  saveName(){const v=($("#setName").value||"").trim();if(!v)return;S.profile.name=v;if(isOwner()){S.owner.name=v;LS.set("el.owner",S.owner)}else if(S.user&&S.accounts[S.user]){S.accounts[S.user].name=v;LS.set("el.accounts",S.accounts)}save();header();toast("Name saved")},
  resetSettings(){S.set=Object.assign({},DEFAULTS);save();applySettings();rerender();toast("Settings reset")},
- ownerOut(){H.closeModal();LS.set("el.device",false);LS.set("el.current",null);loadState();applySettings();go(vWelcome)},
+ ownerOut(){save();H.closeModal();LS.set("el.device",false);LS.set("el.current",null);loadState();applySettings();go(vWelcome)},
  resetAsk(){modal(`<h3>Reset progress?</h3><p style="margin:0">This clears your scores on every level. It cannot be undone.</p><div class="row"><button class="btn" data-act="resetDo">Reset</button><button class="btn ghost" data-act="closeModal">Cancel</button></div>`)},
  resetDo(){S.progress={};S.stats={r:0,w:0};S.lstats={};S.missed=[];S.wlog=[];S.fc={};S.stest={};S.tries={};S.learned={};S.profile.level=S.profile.level;save();H.closeModal();go(vSettings);toast("Progress reset")},
  wrongs(el){H._wm(+el.dataset.l)},
